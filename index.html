@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,17 +10,106 @@
       margin: 0;
       padding: 20px;
       background:
-  linear-gradient(rgba(20, 10, 45, 0.85), rgba(20, 10, 45, 0.85)),
-  url("IMG_3247.jpg") center center / cover fixed no-repeat;
+        linear-gradient(rgba(20, 10, 45, 0.55), rgba(20, 10, 45, 0.55)),
+        url("IMG_3247.jpg") center center / cover fixed no-repeat;
       color: #F5F5F0;
       font-family: Arial, sans-serif;
-      max-width: 480px;
+      max-width: 1100px;
       margin-left: auto;
       margin-right: auto;
     }
+
     h1 { margin: 0; font-size: 32px; }
     h1 span { color: #FFD60A; display: block; }
     .tagline { color: #FF2D87; margin: 6px 0 20px; }
+
+    .card {
+      background: #3A2E5C;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card h2 { margin-top: 0; }
+
+    .button {
+      background: #FFD60A;
+      color: #1C1C1E;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      width: 100%;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .row { display: flex; gap: 12px; }
+
+    .event {
+      flex: 1;
+      background: #3A2E5C;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .event h3 { color: #FFD60A; margin: 0 0 6px; }
+    .event p { margin: 0; }
+
+    .tile {
+      flex: 1;
+      background: #3A2E5C;
+      border-radius: 12px;
+      padding: 14px 4px;
+      text-align: center;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <h1>Neighborhood <span>Connect</span></h1>
+  <p class="tagline">Connect. Explore. Belong.</p>
+
+  <!-- Welcome card -->
+  <div class="card">
+    <h2>Welcome to your neighborhood!</h2>
+    <p>Discover what's happening around you.</p>
+    <button class="button">Explore Events</button>
+  </div>
+
+  <!-- Upcoming events -->
+  <h2>Upcoming Events</h2>
+  <div class="row" style="margin-bottom: 20px;">
+    <div class="event">
+      <h3>Community Festival</h3>
+      <p>Saturday · 2 PM</p>
+    </div>
+    <div class="event">
+      <h3>Park Cleanup</h3>
+      <p>Sunday · 10 AM</p>
+    </div>
+  </div>
+
+  <!-- Community updates -->
+  <div class="card">
+    <h2>Community Updates</h2>
+    <p>📣 Neighborhood meeting this Friday!</p>
+    <p>👥 Meet your local community.</p>
+  </div>
+
+  <!-- Get involved -->
+  <h2>Get Involved</h2>
+  <div class="row">
+    <div class="tile">📅<br>Events</div>
+    <div class="tile">👥<br>Groups</div>
+    <div class="tile">🤝<br>Volunteer</div>
+    <div class="tile">💬<br>Discussion</div>
+  </div>
+
+</body>
+</html>
+: 6px 0 20px; }
     .card {
       background: #3A2E5C;
       border-radius: 16px;
