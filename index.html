@@ -55,6 +55,7 @@
       width: 100%;
       font-size: 18px;
       font-weight: bold;
+      cursor: pointer;
     }
 
     .row {
@@ -87,6 +88,10 @@
       font-size: 14px;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     @media (max-width: 600px) {
       .row {
         flex-wrap: wrap;
@@ -117,11 +122,15 @@
   <div class="card">
     <h2>Welcome to your neighborhood!</h2>
     <p>Discover what's happening around you.</p>
-    <button class="button">Explore Events</button>
+
+    <button class="button"
+      onclick="document.getElementById('events').scrollIntoView({behavior: 'smooth'})">
+      Explore Events
+    </button>
   </div>
 
   <!-- Upcoming events -->
-  <h2>Upcoming Events</h2>
+  <h2 id="events">Upcoming Events</h2>
 
   <div class="row" style="margin-bottom: 20px;">
     <div class="event">
