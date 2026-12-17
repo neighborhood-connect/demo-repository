@@ -86,10 +86,164 @@
       padding: 14px 4px;
       text-align: center;
       font-size: 14px;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-family: Arial, sans-serif;
+    }
+
+    .tile:hover {
+      background: #514078;
     }
 
     html {
       scroll-behavior: smooth;
+    }
+
+    /* Calendar popup */
+
+    .calendar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+
+    .calendar-overlay.show {
+      display: flex;
+    }
+
+    .calendar-box {
+      background: #3A2E5C;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+
+    .calendar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .calendar-top h2 {
+      color: #FFD60A;
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .close-calendar {
+      background: #FF2D87;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    .calendar-navigation {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .calendar-navigation button {
+      background: #FFD60A;
+      color: #1C1C1E;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      cursor: pointer;
+      font-size: 17px;
+    }
+
+    #monthYear {
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .day-name {
+      color: #FFD60A;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 8px 0;
+    }
+
+    .calendar-day {
+      background: #514078;
+      border: none;
+      color: white;
+      border-radius: 8px;
+      padding: 11px 0;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .calendar-day.today {
+      border: 2px solid #FFD60A;
+    }
+
+    .calendar-day.has-event {
+      background: #FF2D87;
+      font-weight: bold;
+    }
+
+    .calendar-day.selected {
+      background: #FFD60A;
+      color: #1C1C1E;
+    }
+
+    .calendar-day.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .event-details {
+      margin-top: 20px;
+      background: #514078;
+      padding: 15px;
+      border-radius: 12px;
+    }
+
+    .event-details h3 {
+      color: #FFD60A;
+      margin-top: 0;
+    }
+
+    .calendar-event {
+      border-bottom: 1px solid #756995;
+      padding: 10px 0;
+    }
+
+    .calendar-event:last-child {
+      border-bottom: none;
+    }
+
+    .calendar-event strong {
+      color: #FFD60A;
+    }
+
+    .calendar-note {
+      font-size: 12px;
+      color: #ddd;
+      margin-top: 12px;
     }
 
     @media (max-width: 600px) {
@@ -135,12 +289,12 @@
   <div class="row" style="margin-bottom: 20px;">
     <div class="event">
       <h3>Community Festival</h3>
-      <p>Saturday · 2 PM</p>
+      <p>January 9, 2027 · 2 PM</p>
     </div>
 
     <div class="event">
       <h3>Park Cleanup</h3>
-      <p>Sunday · 10 AM</p>
+      <p>January 16, 2027 · 10 AM</p>
     </div>
   </div>
 
@@ -155,11 +309,248 @@
   <h2>Get Involved</h2>
 
   <div class="row">
-    <div class="tile">📅<br>Events</div>
+    <div class="tile" onclick="openCalendar()">📅<br>Events</div>
     <div class="tile">👥<br>Groups</div>
     <div class="tile">🤝<br>Volunteer</div>
     <div class="tile">💬<br>Discussion</div>
   </div>
+
+  <!-- Calendar popup -->
+  <div class="calendar-overlay" id="calendarPopup"
+       onclick="if(event.target === this) closeCalendar()">
+
+    <div class="calendar-box">
+
+      <div class="calendar-top">
+        <h2>📅 Community Calendar</h2>
+        <button class="close-calendar" onclick="closeCalendar()">✕</button>
+      </div>
+
+      <div class="calendar-navigation">
+        <button onclick="changeMonth(-1)">❮</button>
+        <span id="monthYear"></span>
+        <button onclick="changeMonth(1)">❯</button>
+      </div>
+
+      <div class="calendar-grid" id="calendarGrid"></div>
+
+      <div class="event-details" id="eventDetails">
+        <h3>Select a date</h3>
+        <p>Click a highlighted date to see its community events!</p>
+      </div>
+
+      <p class="calendar-note">
+        Pink dates indicate scheduled community events.
+      </p>
+
+    </div>
+  </div>
+
+  <script>
+
+    // Calendar starts at January 2027
+    let currentDate = new Date(2027, 0, 1);
+    let selectedDate = null;
+
+    // Community events with specific dates
+    const communityEvents = {
+
+      "2027-0-9": [
+        {
+          name: "Community Festival",
+          time: "2:00 PM",
+          description: "Enjoy food, music, and activities with your neighbors."
+        }
+      ],
+
+      "2027-0-12": [
+        {
+          name: "Community Art Day",
+          time: "1:00 PM",
+          description: "Create artwork and meet local artists."
+        }
+      ],
+
+      "2027-0-16": [
+        {
+          name: "Park Cleanup",
+          time: "10:00 AM",
+          description: "Help clean and improve the neighborhood park."
+        }
+      ],
+
+      "2027-0-20": [
+        {
+          name: "Neighborhood Meeting",
+          time: "6:00 PM",
+          description: "Discuss neighborhood news and upcoming projects."
+        }
+      ],
+
+      "2027-0-23": [
+        {
+          name: "Basketball Tournament",
+          time: "12:00 PM",
+          description: "Join the neighborhood basketball competition."
+        }
+      ],
+
+      "2027-0-26": [
+        {
+          name: "Outdoor Movie Night",
+          time: "7:00 PM",
+          description: "Watch a movie with friends and neighbors."
+        }
+      ],
+
+      "2027-0-28": [
+        {
+          name: "Neighborhood Potluck",
+          time: "5:00 PM",
+          description: "Bring a dish and share a meal with the community."
+        }
+      ],
+
+      "2027-0-30": [
+        {
+          name: "Tree Planting Day",
+          time: "9:00 AM",
+          description: "Help make our neighborhood greener."
+        }
+      ]
+
+    };
+
+    function openCalendar() {
+      document.getElementById("calendarPopup").classList.add("show");
+      renderCalendar();
+    }
+
+    function closeCalendar() {
+      document.getElementById("calendarPopup").classList.remove("show");
+    }
+
+    function changeMonth(amount) {
+      currentDate.setMonth(currentDate.getMonth() + amount);
+      selectedDate = null;
+      renderCalendar();
+
+      document.getElementById("eventDetails").innerHTML =
+        "<h3>Select a date</h3><p>Click a highlighted date to see its events!</p>";
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById("calendarGrid");
+
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+
+      const today = new Date();
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      document.getElementById("monthYear").textContent =
+        currentDate.toLocaleString("en-US", {
+          month: "long",
+          year: "numeric"
+        });
+
+      grid.innerHTML = "";
+
+      const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+      weekdays.forEach(day => {
+        const heading = document.createElement("div");
+        heading.className = "day-name";
+        heading.textContent = day;
+        grid.appendChild(heading);
+      });
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "calendar-day empty";
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+
+        const dateCell = document.createElement("button");
+        dateCell.className = "calendar-day";
+        dateCell.textContent = day;
+
+        const dateKey = `${year}-${month}-${day}`;
+        const hasEvent = communityEvents[dateKey];
+
+        if (hasEvent) {
+          dateCell.classList.add("has-event");
+          dateCell.title = hasEvent.map(e => e.name).join(", ");
+        }
+
+        if (
+          day === today.getDate() &&
+          month === today.getMonth() &&
+          year === today.getFullYear()
+        ) {
+          dateCell.classList.add("today");
+        }
+
+        if (selectedDate === dateKey) {
+          dateCell.classList.add("selected");
+        }
+
+        dateCell.onclick = () => {
+          selectedDate = dateKey;
+          showEvents(dateKey);
+          renderCalendar();
+        };
+
+        grid.appendChild(dateCell);
+      }
+    }
+
+    function showEvents(dateKey) {
+      const details = document.getElementById("eventDetails");
+      const events = communityEvents[dateKey];
+
+      const parts = dateKey.split("-");
+      const date = new Date(
+        Number(parts[0]),
+        Number(parts[1]),
+        Number(parts[2])
+      );
+
+      const formattedDate = date.toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      });
+
+      if (events && events.length > 0) {
+
+        let html = `<h3>Events on ${formattedDate}</h3>`;
+
+        events.forEach(item => {
+          html += `
+            <div class="calendar-event">
+              <strong>${item.name}</strong>
+              <p>🕒 ${item.time}</p>
+              <p>${item.description}</p>
+            </div>
+          `;
+        });
+
+        details.innerHTML = html;
+
+      } else {
+        details.innerHTML = `
+          <h3>${formattedDate}</h3>
+          <p>No community events scheduled for this date.</p>
+        `;
+      }
+    }
+
+  </script>
 
 </body>
 </html>
